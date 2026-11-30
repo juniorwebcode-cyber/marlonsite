@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import firebaseConfig from '../../firebase-applet-config.json';
 import {
   DEFAULT_CONTENT,
   DEFAULT_INTEGRATIONS,
@@ -239,13 +240,8 @@ export function updateAdminPassword(newPassword: string): AdminCredentialRecord 
 }
 
 function getFirebaseFingerprint(): string {
-  try {
-    const raw = fs.readFileSync(path.resolve(process.cwd(), 'firebase-applet-config.json'), 'utf8');
-    const cfg = JSON.parse(raw) as { projectId?: string; apiKey?: string };
-    return `${cfg.projectId || 'local'}:${cfg.apiKey || 'dev'}`;
-  } catch {
-    return 'local:dev';
-  }
+  const cfg = firebaseConfig as { projectId?: string; apiKey?: string };
+  return `${cfg?.projectId || 'local'}:${cfg?.apiKey || 'dev'}`;
 }
 
 // Deterministic fallback secret so stateless Bearer tokens stay valid across Vercel serverless instances

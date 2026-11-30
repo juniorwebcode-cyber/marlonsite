@@ -6,6 +6,7 @@ import express, { type Express, type NextFunction, type Request, type Response }
 import { GoogleGenAI, ThinkingLevel } from '@google/genai';
 import { put } from '@vercel/blob';
 import { z } from 'zod';
+import firebaseConfig from '../../firebase-applet-config.json';
 import {
   AnalyticsEventSchema,
   DevelopmentSchema,
@@ -130,13 +131,8 @@ function escapeXml(str: string): string {
 }
 
 function readFirebaseProjectId(): string {
-  try {
-    const raw = fs.readFileSync(path.resolve(process.cwd(), 'firebase-applet-config.json'), 'utf8');
-    const cfg = JSON.parse(raw) as { projectId?: string };
-    return cfg.projectId || '';
-  } catch {
-    return '';
-  }
+  const cfg = firebaseConfig as { projectId?: string };
+  return cfg?.projectId || '';
 }
 
 export function createApiApp(): Express {

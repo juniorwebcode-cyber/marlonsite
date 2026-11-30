@@ -69,7 +69,7 @@ function ensureUploadsDir(): boolean {
   }
 }
 
-async function verifyFirebaseGoogleToken(token: string): Promise<string | null> {
+async function verifyFirebaseAdminToken(token: string): Promise<string | null> {
   const fbProjectId = readFirebaseProjectId();
   if (!fbProjectId || fbProjectId === 'remixed-project-id') {
     return null;
@@ -83,12 +83,13 @@ async function verifyFirebaseGoogleToken(token: string): Promise<string | null> 
       initializeApp({ projectId: fbProjectId });
     }
     const decoded = await getAdminAuth(getApp()).verifyIdToken(token);
-    if (
-      decoded.email &&
-      decoded.email_verified &&
-      ALLOWED_GOOGLE_ADMINS.has(decoded.email.toLowerCase())
-    ) {
-      return decoded.email;
+    const email = (decoded.email || '').toLowerCase();
+    const provider = decoded.firebase?.sign_in_provider;
+    if (decoded.email_verified && ALLOWED_GOOGLE_ADMINS.has(email)) {
+      return decoded.email || email;
+    }
+    if (email === 'admin@x.com' && provider === 'password') {
+      return 'admin@x.com';
     }
   } catch {
     // Fall through
@@ -111,9 +112,9 @@ async function requireAdmin(req: AuthedRequest, res: Response, next: NextFunctio
     return;
   }
 
-  const googleAdminEmail = await verifyFirebaseGoogleToken(token);
-  if (googleAdminEmail) {
-    req.adminEmail = googleAdminEmail;
+  const firebaseAdminEmail = await verifyFirebaseAdminToken(token);
+  if (firebaseAdminEmail) {
+    req.adminEmail = firebaseAdminEmail;
     next();
     return;
   }

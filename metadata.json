@@ -1,0 +1,6 @@
+{
+  "name": "Marlon Rodrigues — Corretor de Imóveis em Indaiatuba",
+  "description": "Consultoria imobiliária exclusiva em Indaiatuba e região. Auxiliando você a encontrar o imóvel ideal com atendimento personalizado por Marlon Gomes Rodrigues.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,350 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 0: Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Pillar 3: Global hardened primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedAdminEmail() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'juniorwebcode@gmail.com';
+    }
+
+    function isAdmin() {
+      return isVerifiedAdminEmail()
+        || (isSignedIn()
+          && request.auth.token.email_verified == true
+          && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    function isNonEmptyStr(val, maxLen) {
+      return val is string && val.size() >= 1 && val.size() <= maxLen;
+    }
+
+    function isOptStr(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isOptNum(data, key) {
+      return !(key in data) || (data[key] is number);
+    }
+
+    function isOptBool(data, key) {
+      return !(key in data) || (data[key] is bool);
+    }
+
+    // Entity validators (Pillar 2)
+    function isValidSiteSettings(data) {
+      return data.keys().hasAll(['brokerName', 'displayName', 'city'])
+        && data.keys().hasOnly([
+          'brokerName', 'displayName', 'instagramHandle', 'creci', 'city', 'bio',
+          'profilePhotoUrl', 'logoUrl', 'faviconUrl', 'phone', 'whatsapp', 'email',
+          'address', 'primaryColor', 'accentColor', 'canvasColor', 'fontDisplay',
+          'fontBody', 'seoTitle', 'seoDescription', 'lgpdCompany', 'lgpdText', 'updatedAt'
+        ])
+        && isNonEmptyStr(data.brokerName, 120)
+        && isNonEmptyStr(data.displayName, 120)
+        && isNonEmptyStr(data.city, 120)
+        && isOptStr(data, 'instagramHandle', 80)
+        && isOptStr(data, 'creci', 60)
+        && isOptStr(data, 'bio', 1000)
+        && isOptStr(data, 'profilePhotoUrl', 500)
+        && isOptStr(data, 'logoUrl', 500)
+        && isOptStr(data, 'faviconUrl', 500)
+        && isOptStr(data, 'phone', 40)
+        && isOptStr(data, 'whatsapp', 40)
+        && isOptStr(data, 'email', 160)
+        && isOptStr(data, 'address', 240)
+        && isOptStr(data, 'primaryColor', 20)
+        && isOptStr(data, 'accentColor', 20)
+        && isOptStr(data, 'canvasColor', 20)
+        && isOptStr(data, 'fontDisplay', 60)
+        && isOptStr(data, 'fontBody', 60)
+        && isOptStr(data, 'seoTitle', 140)
+        && isOptStr(data, 'seoDescription', 320)
+        && isOptStr(data, 'lgpdCompany', 160)
+        && isOptStr(data, 'lgpdText', 2000)
+        && isOptStr(data, 'updatedAt', 60);
+    }
+
+    function isValidSiteContent(data) {
+      return data.keys().hasAll(['heroHeadline', 'heroSubheadline'])
+        && data.keys().hasOnly([
+          'heroEyebrow', 'heroHeadline', 'heroSubheadline', 'heroImageUrl',
+          'heroPrimaryCta', 'heroSecondaryCta', 'aboutTitle', 'aboutBody',
+          'aboutImageUrl', 'regionTitle', 'regionDescription', 'regionImageUrl',
+          'ctaTitle', 'ctaSubtitle', 'footerCopyright', 'sectionsOrderJson',
+          'testimonialsJson', 'updatedAt'
+        ])
+        && isNonEmptyStr(data.heroHeadline, 240)
+        && isNonEmptyStr(data.heroSubheadline, 600)
+        && isOptStr(data, 'heroEyebrow', 120)
+        && isOptStr(data, 'heroImageUrl', 500)
+        && isOptStr(data, 'heroPrimaryCta', 60)
+        && isOptStr(data, 'heroSecondaryCta', 60)
+        && isOptStr(data, 'aboutTitle', 180)
+        && isOptStr(data, 'aboutBody', 3000)
+        && isOptStr(data, 'aboutImageUrl', 500)
+        && isOptStr(data, 'regionTitle', 180)
+        && isOptStr(data, 'regionDescription', 1500)
+        && isOptStr(data, 'regionImageUrl', 500)
+        && isOptStr(data, 'ctaTitle', 180)
+        && isOptStr(data, 'ctaSubtitle', 500)
+        && isOptStr(data, 'footerCopyright', 200)
+        && isOptStr(data, 'sectionsOrderJson', 8000)
+        && isOptStr(data, 'testimonialsJson', 16000)
+        && isOptStr(data, 'updatedAt', 60);
+    }
+
+    function isValidDevelopment(data) {
+      return data.keys().hasAll(['slug', 'name', 'city', 'propertyType', 'commercialStatus', 'published'])
+        && data.keys().hasOnly([
+          'slug', 'name', 'description', 'developerName', 'city', 'neighborhood',
+          'address', 'price', 'showPrice', 'propertyType', 'commercialStatus',
+          'areaSqm', 'bedrooms', 'suites', 'bathrooms', 'parkingSpaces',
+          'deliveryForecast', 'coverImageUrl', 'videoUrl', 'galleryCount',
+          'published', 'featured', 'displayOrder', 'seoTitle', 'seoDescription',
+          'createdAt', 'updatedAt'
+        ])
+        && isNonEmptyStr(data.slug, 140)
+        && data.slug.matches('^[a-z0-9-]+$')
+        && isNonEmptyStr(data.name, 160)
+        && isNonEmptyStr(data.city, 100)
+        && isNonEmptyStr(data.propertyType, 60)
+        && isNonEmptyStr(data.commercialStatus, 60)
+        && data.published is bool
+        && isOptStr(data, 'description', 6000)
+        && isOptStr(data, 'developerName', 140)
+        && isOptStr(data, 'neighborhood', 120)
+        && isOptStr(data, 'address', 240)
+        && isOptNum(data, 'price')
+        && isOptBool(data, 'showPrice')
+        && isOptNum(data, 'areaSqm')
+        && isOptNum(data, 'bedrooms')
+        && isOptNum(data, 'suites')
+        && isOptNum(data, 'bathrooms')
+        && isOptNum(data, 'parkingSpaces')
+        && isOptStr(data, 'deliveryForecast', 80)
+        && isOptStr(data, 'coverImageUrl', 500)
+        && isOptStr(data, 'videoUrl', 500)
+        && isOptNum(data, 'galleryCount')
+        && isOptBool(data, 'featured')
+        && isOptNum(data, 'displayOrder')
+        && isOptStr(data, 'seoTitle', 140)
+        && isOptStr(data, 'seoDescription', 320)
+        && isOptStr(data, 'createdAt', 60)
+        && isOptStr(data, 'updatedAt', 60);
+    }
+
+    function isValidLandingPage(data) {
+      return data.keys().hasAll(['developmentId', 'slug', 'template', 'headline', 'published'])
+        && data.keys().hasOnly([
+          'developmentId', 'slug', 'template', 'headline', 'subheadline',
+          'ctaText', 'heroImageUrl', 'published', 'seoTitle', 'seoDescription',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.developmentId)
+        && isNonEmptyStr(data.slug, 140)
+        && data.slug.matches('^[a-z0-9-]+$')
+        && data.template in ['luxo', 'moderno', 'lancamento', 'familiar', 'investimento', 'comercial']
+        && isNonEmptyStr(data.headline, 220)
+        && data.published is bool
+        && isOptStr(data, 'subheadline', 600)
+        && isOptStr(data, 'ctaText', 80)
+        && isOptStr(data, 'heroImageUrl', 500)
+        && isOptStr(data, 'seoTitle', 140)
+        && isOptStr(data, 'seoDescription', 320)
+        && isOptStr(data, 'createdAt', 60)
+        && isOptStr(data, 'updatedAt', 60);
+    }
+
+    function isValidLead(data) {
+      return data.keys().hasAll(['name', 'whatsapp', 'status', 'lgpdConsent'])
+        && data.keys().hasOnly([
+          'name', 'whatsapp', 'email', 'developmentId', 'developmentName',
+          'investmentRange', 'message', 'sourcePage', 'campaign', 'trafficOrigin',
+          'status', 'lgpdConsent', 'createdAt', 'updatedAt'
+        ])
+        && isNonEmptyStr(data.name, 140)
+        && data.name.size() >= 2
+        && isNonEmptyStr(data.whatsapp, 40)
+        && data.whatsapp.size() >= 8
+        && data.status in ['Novo', 'Em atendimento', 'Interessado', 'Visita agendada', 'Proposta', 'Convertido', 'Perdido']
+        && data.lgpdConsent is bool
+        && data.lgpdConsent == true
+        && isOptStr(data, 'email', 160)
+        && isOptStr(data, 'developmentId', 128)
+        && isOptStr(data, 'developmentName', 180)
+        && isOptStr(data, 'investmentRange', 100)
+        && isOptStr(data, 'message', 2000)
+        && isOptStr(data, 'sourcePage', 240)
+        && isOptStr(data, 'campaign', 120)
+        && isOptStr(data, 'trafficOrigin', 120)
+        && isOptStr(data, 'createdAt', 60)
+        && isOptStr(data, 'updatedAt', 60);
+    }
+
+    function isValidLeadActivity(data) {
+      return data.keys().hasAll(['leadId', 'note'])
+        && data.keys().hasOnly(['leadId', 'note', 'statusAfter', 'authorEmail', 'createdAt'])
+        && isValidId(data.leadId)
+        && isNonEmptyStr(data.note, 1500)
+        && isOptStr(data, 'statusAfter', 60)
+        && isOptStr(data, 'authorEmail', 160)
+        && isOptStr(data, 'createdAt', 60);
+    }
+
+    function isValidSocialNetwork(data) {
+      return data.keys().hasAll(['platform', 'active'])
+        && data.keys().hasOnly(['platform', 'url', 'handle', 'active'])
+        && data.platform in ['instagram', 'facebook', 'tiktok', 'youtube', 'linkedin', 'whatsapp', 'x', 'pinterest']
+        && data.active is bool
+        && isOptStr(data, 'url', 300)
+        && isOptStr(data, 'handle', 120);
+    }
+
+    function isValidIntegrationConfig(data) {
+      return data.keys().hasOnly([
+        'ga4MeasurementId', 'googleAdsId', 'googleAdsConversionLabel',
+        'searchConsoleVerification', 'updatedAt'
+      ])
+      && isOptStr(data, 'ga4MeasurementId', 60)
+      && isOptStr(data, 'googleAdsId', 60)
+      && isOptStr(data, 'googleAdsConversionLabel', 80)
+      && isOptStr(data, 'searchConsoleVerification', 160)
+      && isOptStr(data, 'updatedAt', 60);
+    }
+
+    function isValidAnalyticsEvent(data) {
+      return data.keys().hasAll(['eventType', 'path'])
+        && data.keys().hasOnly(['eventType', 'path', 'developmentId', 'landingSlug', 'referrer', 'createdAt'])
+        && data.eventType in ['page_view', 'property_view', 'landing_view', 'whatsapp_click', 'share_click', 'lead_submit']
+        && isNonEmptyStr(data.path, 240)
+        && isOptStr(data, 'developmentId', 128)
+        && isOptStr(data, 'landingSlug', 140)
+        && isOptStr(data, 'referrer', 300)
+        && isOptStr(data, 'createdAt', 60);
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['email', 'role', 'active'])
+        && data.keys().hasOnly(['email', 'role', 'active'])
+        && isNonEmptyStr(data.email, 160)
+        && data.role == 'admin'
+        && data.active is bool;
+    }
+
+    function isValidAuditLog(data) {
+      return data.keys().hasAll(['action', 'actorEmail'])
+        && data.keys().hasOnly(['action', 'targetCollection', 'targetId', 'actorEmail', 'createdAt'])
+        && isNonEmptyStr(data.action, 120)
+        && isNonEmptyStr(data.actorEmail, 160)
+        && isOptStr(data, 'targetCollection', 80)
+        && isOptStr(data, 'targetId', 128)
+        && isOptStr(data, 'createdAt', 60);
+    }
+
+    // Collection Rules
+    match /settings/{settingId} {
+      allow get: if isValidId(settingId);
+      allow list: if true;
+      allow create, update: if isValidId(settingId) && isValidSiteSettings(incoming()) && isAdmin();
+      allow delete: if isValidId(settingId) && isAdmin();
+    }
+
+    match /siteContent/{contentId} {
+      allow get: if isValidId(contentId);
+      allow list: if true;
+      allow create, update: if isValidId(contentId) && isValidSiteContent(incoming()) && isAdmin();
+      allow delete: if isValidId(contentId) && isAdmin();
+    }
+
+    match /developments/{developmentId} {
+      allow get: if isValidId(developmentId) && (existing().published == true || isAdmin());
+      allow list: if resource.data.published == true || isVerifiedAdminEmail();
+      allow create: if isValidId(developmentId) && isValidDevelopment(incoming()) && isAdmin();
+      allow update: if isValidId(developmentId) && isValidDevelopment(incoming()) && isAdmin();
+      allow delete: if isValidId(developmentId) && isAdmin();
+    }
+
+    match /landingPages/{landingId} {
+      allow get: if isValidId(landingId) && (existing().published == true || isAdmin());
+      allow list: if resource.data.published == true || isVerifiedAdminEmail();
+      allow create: if isValidId(landingId) && isValidLandingPage(incoming()) && isAdmin();
+      allow update: if isValidId(landingId) && isValidLandingPage(incoming()) && isAdmin();
+      allow delete: if isValidId(landingId) && isAdmin();
+    }
+
+    match /leads/{leadId} {
+      allow get: if isValidId(leadId) && isAdmin();
+      allow list: if isVerifiedAdminEmail();
+      allow create: if isValidId(leadId)
+        && isValidLead(incoming())
+        && incoming().status == 'Novo'
+        && incoming().lgpdConsent == true;
+      allow update: if isValidId(leadId) && isValidLead(incoming()) && isAdmin();
+      allow delete: if isValidId(leadId) && isAdmin();
+    }
+
+    match /leadActivities/{activityId} {
+      allow get: if isValidId(activityId) && isAdmin();
+      allow list: if isVerifiedAdminEmail();
+      allow create, update: if isValidId(activityId) && isValidLeadActivity(incoming()) && isAdmin();
+      allow delete: if isValidId(activityId) && isAdmin();
+    }
+
+    match /socialNetworks/{socialId} {
+      allow get: if isValidId(socialId);
+      allow list: if true;
+      allow create, update: if isValidId(socialId) && isValidSocialNetwork(incoming()) && isAdmin();
+      allow delete: if isValidId(socialId) && isAdmin();
+    }
+
+    match /integrations/{integrationId} {
+      allow get: if isValidId(integrationId);
+      allow list: if true;
+      allow create, update: if isValidId(integrationId) && isValidIntegrationConfig(incoming()) && isAdmin();
+      allow delete: if isValidId(integrationId) && isAdmin();
+    }
+
+    match /analyticsEvents/{eventId} {
+      allow get: if isValidId(eventId) && isAdmin();
+      allow list: if isVerifiedAdminEmail();
+      allow create: if isValidId(eventId) && isValidAnalyticsEvent(incoming());
+      allow update, delete: if isValidId(eventId) && isAdmin();
+    }
+
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && (isAdmin() || (isSignedIn() && request.auth.uid == adminId));
+      allow list: if isVerifiedAdminEmail();
+      allow create, update, delete: if isValidId(adminId) && isVerifiedAdminEmail() && isValidAdminUser(incoming());
+    }
+
+    match /auditLogs/{logId} {
+      allow get: if isValidId(logId) && isAdmin();
+      allow list: if isVerifiedAdminEmail();
+      allow create: if isValidId(logId) && isValidAuditLog(incoming()) && isAdmin();
+      allow update, delete: if false;
+    }
+  }
+}

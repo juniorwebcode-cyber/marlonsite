@@ -1,0 +1,259 @@
+{
+  "entities": {
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "Global site identity, broker profile, contact channels, theme palette, SEO defaults, and LGPD settings.",
+      "type": "object",
+      "properties": {
+        "brokerName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "displayName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "instagramHandle": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "creci": { "type": "string", "maxLength": 60 },
+        "city": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "bio": { "type": "string", "maxLength": 1000 },
+        "profilePhotoUrl": { "type": "string", "maxLength": 500 },
+        "logoUrl": { "type": "string", "maxLength": 500 },
+        "faviconUrl": { "type": "string", "maxLength": 500 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "whatsapp": { "type": "string", "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 160 },
+        "address": { "type": "string", "maxLength": 240 },
+        "primaryColor": { "type": "string", "maxLength": 20, "pattern": "^#[0-9a-fA-F]{3,8}$" },
+        "accentColor": { "type": "string", "maxLength": 20, "pattern": "^#[0-9a-fA-F]{3,8}$" },
+        "canvasColor": { "type": "string", "maxLength": 20, "pattern": "^#[0-9a-fA-F]{3,8}$" },
+        "fontDisplay": { "type": "string", "maxLength": 60 },
+        "fontBody": { "type": "string", "maxLength": 60 },
+        "seoTitle": { "type": "string", "maxLength": 140 },
+        "seoDescription": { "type": "string", "maxLength": 320 },
+        "lgpdCompany": { "type": "string", "maxLength": 160 },
+        "lgpdText": { "type": "string", "maxLength": 2000 },
+        "updatedAt": { "type": "string", "format": "date-time", "maxLength": 60 }
+      },
+      "required": ["brokerName", "displayName", "city"]
+    },
+    "SiteContent": {
+      "title": "SiteContent",
+      "description": "Editable home sections, hero banner texts/images, differentials, regions, and authorized testimonials.",
+      "type": "object",
+      "properties": {
+        "heroEyebrow": { "type": "string", "maxLength": 120 },
+        "heroHeadline": { "type": "string", "maxLength": 240 },
+        "heroSubheadline": { "type": "string", "maxLength": 600 },
+        "heroImageUrl": { "type": "string", "maxLength": 500 },
+        "heroPrimaryCta": { "type": "string", "maxLength": 60 },
+        "heroSecondaryCta": { "type": "string", "maxLength": 60 },
+        "aboutTitle": { "type": "string", "maxLength": 180 },
+        "aboutBody": { "type": "string", "maxLength": 3000 },
+        "aboutImageUrl": { "type": "string", "maxLength": 500 },
+        "regionTitle": { "type": "string", "maxLength": 180 },
+        "regionDescription": { "type": "string", "maxLength": 1500 },
+        "regionImageUrl": { "type": "string", "maxLength": 500 },
+        "ctaTitle": { "type": "string", "maxLength": 180 },
+        "ctaSubtitle": { "type": "string", "maxLength": 500 },
+        "footerCopyright": { "type": "string", "maxLength": 200 },
+        "sectionsOrderJson": { "type": "string", "maxLength": 8000 },
+        "testimonialsJson": { "type": "string", "maxLength": 16000 },
+        "updatedAt": { "type": "string", "format": "date-time", "maxLength": 60 }
+      },
+      "required": ["heroHeadline", "heroSubheadline"]
+    },
+    "Development": {
+      "title": "Development",
+      "description": "Real estate property or development listed in the showcase.",
+      "type": "object",
+      "properties": {
+        "slug": { "type": "string", "minLength": 2, "maxLength": 140, "pattern": "^[a-z0-9-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "description": { "type": "string", "maxLength": 6000 },
+        "developerName": { "type": "string", "maxLength": 140 },
+        "city": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "neighborhood": { "type": "string", "maxLength": 120 },
+        "address": { "type": "string", "maxLength": 240 },
+        "price": { "type": "number" },
+        "showPrice": { "type": "boolean" },
+        "propertyType": { "type": "string", "enum": ["Casa em Condomínio", "Apartamento", "Cobertura", "Terreno / Lote", "Comercial", "Lançamento", "Alto Padrão"] },
+        "commercialStatus": { "type": "string", "enum": ["Disponível", "Lançamento", "Em Construção", "Pronto para Morar", "Oportunidade Exclusiva", "Vendido"] },
+        "areaSqm": { "type": "number" },
+        "bedrooms": { "type": "number" },
+        "suites": { "type": "number" },
+        "bathrooms": { "type": "number" },
+        "parkingSpaces": { "type": "number" },
+        "deliveryForecast": { "type": "string", "maxLength": 80 },
+        "coverImageUrl": { "type": "string", "maxLength": 500 },
+        "videoUrl": { "type": "string", "maxLength": 500 },
+        "galleryCount": { "type": "number" },
+        "published": { "type": "boolean" },
+        "featured": { "type": "boolean" },
+        "displayOrder": { "type": "number" },
+        "seoTitle": { "type": "string", "maxLength": 140 },
+        "seoDescription": { "type": "string", "maxLength": 320 },
+        "createdAt": { "type": "string", "format": "date-time", "maxLength": 60 },
+        "updatedAt": { "type": "string", "format": "date-time", "maxLength": 60 }
+      },
+      "required": ["slug", "name", "city", "propertyType", "commercialStatus", "published"]
+    },
+    "LandingPage": {
+      "title": "LandingPage",
+      "description": "Dedicated marketing landing page generated from a property/development.",
+      "type": "object",
+      "properties": {
+        "developmentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_-]+$" },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 140, "pattern": "^[a-z0-9-]+$" },
+        "template": { "type": "string", "enum": ["luxo", "moderno", "lancamento", "familiar", "investimento", "comercial"] },
+        "headline": { "type": "string", "minLength": 2, "maxLength": 220 },
+        "subheadline": { "type": "string", "maxLength": 600 },
+        "ctaText": { "type": "string", "maxLength": 80 },
+        "heroImageUrl": { "type": "string", "maxLength": 500 },
+        "published": { "type": "boolean" },
+        "seoTitle": { "type": "string", "maxLength": 140 },
+        "seoDescription": { "type": "string", "maxLength": 320 },
+        "createdAt": { "type": "string", "format": "date-time", "maxLength": 60 },
+        "updatedAt": { "type": "string", "format": "date-time", "maxLength": 60 }
+      },
+      "required": ["developmentId", "slug", "template", "headline", "published"]
+    },
+    "Lead": {
+      "title": "Lead",
+      "description": "Client inquiry captured from home, property pages, landing pages, or contact page.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "whatsapp": { "type": "string", "minLength": 8, "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 160 },
+        "developmentId": { "type": "string", "maxLength": 128 },
+        "developmentName": { "type": "string", "maxLength": 180 },
+        "investmentRange": { "type": "string", "maxLength": 100 },
+        "message": { "type": "string", "maxLength": 2000 },
+        "sourcePage": { "type": "string", "maxLength": 240 },
+        "campaign": { "type": "string", "maxLength": 120 },
+        "trafficOrigin": { "type": "string", "maxLength": 120 },
+        "status": { "type": "string", "enum": ["Novo", "Em atendimento", "Interessado", "Visita agendada", "Proposta", "Convertido", "Perdido"] },
+        "lgpdConsent": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time", "maxLength": 60 },
+        "updatedAt": { "type": "string", "format": "date-time", "maxLength": 60 }
+      },
+      "required": ["name", "whatsapp", "status", "lgpdConsent"]
+    },
+    "LeadActivity": {
+      "title": "LeadActivity",
+      "description": "Internal broker note or status transition log for a lead.",
+      "type": "object",
+      "properties": {
+        "leadId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_-]+$" },
+        "note": { "type": "string", "minLength": 1, "maxLength": 1500 },
+        "statusAfter": { "type": "string", "maxLength": 60 },
+        "authorEmail": { "type": "string", "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time", "maxLength": 60 }
+      },
+      "required": ["leadId", "note"]
+    },
+    "SocialNetwork": {
+      "title": "SocialNetwork",
+      "description": "Social media profile links displayed on the site.",
+      "type": "object",
+      "properties": {
+        "platform": { "type": "string", "enum": ["instagram", "facebook", "tiktok", "youtube", "linkedin", "whatsapp", "x", "pinterest"] },
+        "url": { "type": "string", "maxLength": 300 },
+        "handle": { "type": "string", "maxLength": 120 },
+        "active": { "type": "boolean" }
+      },
+      "required": ["platform", "active"]
+    },
+    "IntegrationConfig": {
+      "title": "IntegrationConfig",
+      "description": "Google Analytics 4, Google Ads, and Google Search Console configuration.",
+      "type": "object",
+      "properties": {
+        "ga4MeasurementId": { "type": "string", "maxLength": 60 },
+        "googleAdsId": { "type": "string", "maxLength": 60 },
+        "googleAdsConversionLabel": { "type": "string", "maxLength": 80 },
+        "searchConsoleVerification": { "type": "string", "maxLength": 160 },
+        "updatedAt": { "type": "string", "format": "date-time", "maxLength": 60 }
+      }
+    },
+    "AnalyticsEvent": {
+      "title": "AnalyticsEvent",
+      "description": "First-party site visit, property view, WhatsApp click, and share event.",
+      "type": "object",
+      "properties": {
+        "eventType": { "type": "string", "enum": ["page_view", "property_view", "landing_view", "whatsapp_click", "share_click", "lead_submit"] },
+        "path": { "type": "string", "maxLength": 240 },
+        "developmentId": { "type": "string", "maxLength": 128 },
+        "landingSlug": { "type": "string", "maxLength": 140 },
+        "referrer": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time", "maxLength": 60 }
+      },
+      "required": ["eventType", "path"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized administrator registry entry.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "maxLength": 160 },
+        "role": { "type": "string", "enum": ["admin"] },
+        "active": { "type": "boolean" }
+      },
+      "required": ["email", "role", "active"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Security and administrative audit trail.",
+      "type": "object",
+      "properties": {
+        "action": { "type": "string", "maxLength": 120 },
+        "targetCollection": { "type": "string", "maxLength": 80 },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "actorEmail": { "type": "string", "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time", "maxLength": 60 }
+      },
+      "required": ["action", "actorEmail"]
+    }
+  },
+  "firestore": {
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/SiteSettings" },
+      "description": "Publicly readable site identity/theme settings; admin-only writes."
+    },
+    "/siteContent/{contentId}": {
+      "schema": { "$ref": "#/entities/SiteContent" },
+      "description": "Publicly readable home editorial blocks; admin-only writes."
+    },
+    "/developments/{developmentId}": {
+      "schema": { "$ref": "#/entities/Development" },
+      "description": "Published real estate listings readable publicly; drafts and all writes restricted to admins."
+    },
+    "/landingPages/{landingId}": {
+      "schema": { "$ref": "#/entities/LandingPage" },
+      "description": "Published marketing landing pages readable publicly; drafts and writes restricted to admins."
+    },
+    "/leads/{leadId}": {
+      "schema": { "$ref": "#/entities/Lead" },
+      "description": "Client leads with PII; public create-only with LGPD consent, admin-only read/update/delete."
+    },
+    "/leadActivities/{activityId}": {
+      "schema": { "$ref": "#/entities/LeadActivity" },
+      "description": "Internal lead notes; strictly admin-only read/write."
+    },
+    "/socialNetworks/{socialId}": {
+      "schema": { "$ref": "#/entities/SocialNetwork" },
+      "description": "Publicly readable social links; admin-only writes."
+    },
+    "/integrations/{integrationId}": {
+      "schema": { "$ref": "#/entities/IntegrationConfig" },
+      "description": "Publicly readable non-secret measurement tags (GA4/GSC); admin-only writes."
+    },
+    "/analyticsEvents/{eventId}": {
+      "schema": { "$ref": "#/entities/AnalyticsEvent" },
+      "description": "Publicly write-only site telemetry events; admin-only read."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Admin user authorization table; strictly admin-only."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Administrative audit trail; strictly admin-only."
+    }
+  }
+}
